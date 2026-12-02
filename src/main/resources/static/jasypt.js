@@ -127,7 +127,7 @@ function submit() {
 	result.innerHTML = "Loading...";
 	if(isStringEncryption) {
 		jQuery.ajax({
-		    type: 'GET',
+		    type: 'POST',
 		    url: url,
 		    data: {input, password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType},
 		    success: function(data, textStatus, jqXHR)
