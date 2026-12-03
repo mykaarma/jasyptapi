@@ -150,11 +150,13 @@ function submit() {
 		let data = new FormData();
 		data.append("inputFile", inputFile);
 
-		// https://stackoverflow.com/a/43108327
-		let params = $.param({password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType, encryptedPrefix, encryptedSuffix, decryptedPrefix, decryptedSuffix});
+		let params = {password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType, encryptedPrefix, encryptedSuffix, decryptedPrefix, decryptedSuffix};
+		for (let key in params) {
+			data.append(key, params[key]);
+		}
 		jQuery.ajax({
 		    type: 'POST',
-		    url: url + "?" + params,
+		    url: url,
 		    data: data,
 		    processData: false,  // tell jQuery not to process the data
 		    contentType: false,   // tell jQuery not to set contentType
