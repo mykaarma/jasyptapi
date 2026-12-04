@@ -2,12 +2,11 @@ package com.example.jasyptapi.controller;
 
 import org.jasypt.encryption.StringEncryptor;
 import org.jasypt.encryption.pbe.StandardPBEStringEncryptor;
-import org.jasypt.encryption.pbe.config.SimpleStringPBEConfig;
 import org.jasypt.exceptions.EncryptionOperationNotPossibleException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class StringEncryptionController {
 
-	@GetMapping("/encrypt")
+	@PostMapping("/encrypt")
 	public ResponseEntity<String> encryptString(
 			@RequestParam(required=true) String input,
 			@RequestParam(required=true) String password,
@@ -32,10 +31,12 @@ public class StringEncryptionController {
 			return new ResponseEntity<>(encryptor.encrypt(input), HttpStatus.OK);
 		} catch (EncryptionOperationNotPossibleException e) {
 			return new ResponseEntity<>("[ERROR] Encryption failed. EncryptionOperationNotPossibleException exception occured.", HttpStatus.BAD_REQUEST);
+		} catch (IllegalArgumentException e) {
+			return new ResponseEntity<>("[ERROR] " + e.getMessage(), HttpStatus.BAD_REQUEST);
 		}
 	}
 
-	@GetMapping("/decrypt")
+	@PostMapping("/decrypt")
 	public ResponseEntity<String> decryptString(
 			@RequestParam(required=true) String input,
 			@RequestParam(required=true) String password,
@@ -52,6 +53,8 @@ public class StringEncryptionController {
 			return new ResponseEntity<>(encryptor.decrypt(input), HttpStatus.OK);
 		} catch (EncryptionOperationNotPossibleException e) {
 			return new ResponseEntity<>("[ERROR] Encryption failed. EncryptionOperationNotPossibleException exception occured.", HttpStatus.BAD_REQUEST);
+		} catch (IllegalArgumentException e) {
+			return new ResponseEntity<>("[ERROR] " + e.getMessage(), HttpStatus.BAD_REQUEST);
 		}
 	}
 	
@@ -64,15 +67,8 @@ public class StringEncryptionController {
 			String ivGeneratorClassName,
 			String stringOutputType) {
 		StandardPBEStringEncryptor encryptor = new StandardPBEStringEncryptor();
-        SimpleStringPBEConfig config = new SimpleStringPBEConfig();
-        config.setPassword(password);
-        config.setAlgorithm(algorithm);
-        config.setKeyObtentionIterations(keyObtentionIterations);
-        config.setProviderName(providerName);
-        config.setSaltGeneratorClassName(saltGeneratorClassName);
-        config.setIvGeneratorClassName(ivGeneratorClassName);
-        config.setStringOutputType(stringOutputType);
-        encryptor.setConfig(config);
+        encryptor.setConfig(FileEncryptionController.getPBEConfig(
+                password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType));
         return encryptor;
     }
 }

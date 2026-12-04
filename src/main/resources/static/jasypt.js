@@ -127,7 +127,7 @@ function submit() {
 	result.innerHTML = "Loading...";
 	if(isStringEncryption) {
 		jQuery.ajax({
-		    type: 'GET',
+		    type: 'POST',
 		    url: url,
 		    data: {input, password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType},
 		    success: function(data, textStatus, jqXHR)
@@ -150,11 +150,13 @@ function submit() {
 		let data = new FormData();
 		data.append("inputFile", inputFile);
 
-		// https://stackoverflow.com/a/43108327
-		let params = $.param({password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType, encryptedPrefix, encryptedSuffix, decryptedPrefix, decryptedSuffix});
+		let params = {password, algorithm, keyObtentionIterations, providerName, saltGeneratorClassName, ivGeneratorClassName, stringOutputType, encryptedPrefix, encryptedSuffix, decryptedPrefix, decryptedSuffix};
+		for (let key in params) {
+			data.append(key, params[key]);
+		}
 		jQuery.ajax({
 		    type: 'POST',
-		    url: url + "?" + params,
+		    url: url,
 		    data: data,
 		    processData: false,  // tell jQuery not to process the data
 		    contentType: false,   // tell jQuery not to set contentType
